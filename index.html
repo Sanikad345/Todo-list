@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>To-Do List with Celebration</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Poppins', sans-serif;
+    }
+
+    body {
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: linear-gradient(270deg, #ff6ec4, #7873f5, #4adede, #fddb92);
+      background-size: 600% 600%;
+      animation: rainbow 12s ease infinite;
+    }
+
+    @keyframes rainbow {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    .todo-container {
+      width: 430px;
+      padding: 30px;
+      border-radius: 20px;
+      background: rgba(0, 0, 0, 0.75);
+      backdrop-filter: blur(14px);
+      box-shadow: 0 8px 30px rgba(0,0,0,0.4);
+      animation: fadeIn 1.2s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(40px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    h1 {
+      color: #fff;
+      font-size: 28px;
+      font-weight: bold;
+      white-space: nowrap;
+      overflow: hidden;
+      width: 0;
+      animation: typing 4s steps(20, end) forwards, blink 0.8s infinite;
+      margin-bottom: 25px;
+      text-align: center;
+    }
+
+    @keyframes typing {
+      from { width: 0 }
+      to { width: 100% }
+    }
+
+    @keyframes blink {
+      50% { border-color: transparent }
+    }
+
+    .input-section {
+      display: flex;
+      margin-bottom: 20px;
+    }
+
+    .input-section input {
+      flex: 1;
+      padding: 14px;
+      border-radius: 12px;
+      border: 2px solid transparent;
+      outline: none;
+      font-size: 15px;
+      background: rgba(255, 255, 255, 0.95);
+      transition: 0.3s;
+    }
+
+    .input-section input:focus {
+      border-color: #7873f5;
+      box-shadow: 0 0 10px rgba(120,115,245,0.5);
+    }
+
+    .input-section button {
+      padding: 14px 20px;
+      margin-left: 10px;
+      border: none;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #ff6ec4, #7873f5);
+      color: white;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: transform 0.25s, box-shadow 0.25s;
+    }
+
+    .input-section button:hover {
+      transform: scale(1.08);
+      box-shadow: 0 6px 18px rgba(0,0,0,0.3);
+    }
+
+    ul {
+      list-style: none;
+      max-height: 320px;
+      overflow-y: auto;
+      padding-right: 6px;
+    }
+
+    li {
+      background: rgba(255, 255, 255, 0.08);
+      margin-bottom: 12px;
+      padding: 15px;
+      border-radius: 12px;
+      color: #fff;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 3px 10px rgba(0,0,0,0.25);
+      transition: transform 0.3s ease, background 0.3s;
+      position: relative;
+    }
+
+    li:hover {
+      transform: scale(1.03);
+      background: rgba(255,255,255,0.15);
+    }
+
+    li.completed {
+      background: rgba(76, 175, 80, 0.8);
+      color: #fff;
+      text-decoration: line-through;
+      opacity: 0.9;
+    }
+
+    @keyframes explode {
+      from { transform: scale(1); opacity: 1; }
+      to { transform: scale(0.7) rotate(15deg); opacity: 0; }
+    }
+
+    li.removing {
+      animation: explode 0.5s forwards;
+    }
+
+    .actions button {
+      border: none;
+      padding: 8px 14px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-weight: bold;
+      margin-left: 8px;
+      transition: transform 0.25s, box-shadow 0.25s;
+    }
+
+    .actions .complete {
+      background: linear-gradient(135deg, #56ab2f, #a8e063);
+      color: #fff;
+    }
+
+    .actions .delete {
+      background: linear-gradient(135deg, #ff416c, #ff4b2b);
+      color: #fff;
+    }
+
+    .actions button:hover {
+      transform: scale(1.2);
+      box-shadow: 0 4px 12px rgba(0,0,0,0.25);
+    }
+
+    /* Celebration confetti */
+    .confetti {
+      position: absolute;
+      width: 8px;
+      height: 8px;
+      background: red;
+      top: 50%;
+      left: 50%;
+      opacity: 0.8;
+      border-radius: 2px;
+      animation: fall 1s forwards;
+    }
+
+    @keyframes fall {
+      to {
+        transform: translate(var(--x), var(--y)) rotate(720deg);
+        opacity: 0;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="todo-container">
+    <h1>My To-Do List</h1>
+    <div class="input-section">
+      <input type="text" id="taskInput" placeholder="Enter task...">
+      <button onclick="addTask()">Add</button>
+    </div>
+    <ul id="taskList"></ul>
+  </div>
+
+  <script>
+    const taskInput = document.getElementById("taskInput");
+    const taskList = document.getElementById("taskList");
+    const container = document.querySelector(".todo-container");
+
+    function addTask() {
+      const text = taskInput.value.trim();
+      if (!text) return;
+
+      const li = document.createElement("li");
+      li.innerHTML = `
+        <span>${text}</span>
+        <div class="actions">
+          <button class="complete">✔</button>
+          <button class="delete">✖</button>
+        </div>
+      `;
+
+      li.querySelector(".complete").onclick = () => {
+        li.classList.toggle("completed");
+        if (li.classList.contains("completed")) {
+          launchConfetti();
+        }
+      };
+
+      li.querySelector(".delete").onclick = () => {
+        li.classList.add("removing");
+        li.addEventListener("animationend", () => li.remove());
+      };
+
+      taskList.appendChild(li);
+      taskInput.value = "";
+    }
+
+    function launchConfetti() {
+      for (let i = 0; i < 20; i++) {
+        const confetti = document.createElement("div");
+        confetti.classList.add("confetti");
+        confetti.style.background = randomColor();
+        confetti.style.setProperty("--x", `${(Math.random() - 0.5) * 300}px`);
+        confetti.style.setProperty("--y", `${(Math.random() - 0.5) * 300}px`);
+        container.appendChild(confetti);
+
+        confetti.addEventListener("animationend", () => confetti.remove());
+      }
+    }
+
+    function randomColor() {
+      const colors = ["#ff6ec4", "#7873f5", "#4adede", "#fddb92", "#56ab2f", "#ff416c"];
+      return colors[Math.floor(Math.random() * colors.length)];
+    }
+  </script>
+</body>
+</html>
